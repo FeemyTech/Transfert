@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>EU - Paiement USSD</title>
+<title>Jaurès Pro - Paiement USSD</title>
 
 <style>
 * {
@@ -25,25 +25,38 @@ body {
 .container {
   width: 100%;
   max-width: 420px;
-  padding: 25px;
+  padding: 0;
+  overflow: hidden;
   background: white;
   border-radius: 18px;
   box-shadow: 0 8px 30px rgba(0,0,0,.08);
 }
 
 .header {
+  padding: 24px 25px 20px;
+  background: #1A2F4E;
   text-align: center;
-  margin-bottom: 25px;
 }
 
-.header h2 {
-  margin-bottom: 8px;
-  color: #252525;
+.brand-mark {
+  width: min(100%, 320px);
+  margin: 0 auto 16px;
+}
+
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .header p {
-  color: #777;
+  margin: 0;
+  color: #fff;
   font-size: 14px;
+}
+
+.content {
+  padding: 0 25px 25px;
 }
 
 .networks {
@@ -143,66 +156,70 @@ input:focus {
 
 <body>
 
-<div class="container">
+<main class="container">
 
-  <div class="header">
-    <h2>EU PAYMENT</h2>
+  <header class="header">
+    <h1 class="brand-mark">
+      <img src="jaures-logo.png" alt="Logo Jaurès Pro">
+    </h1>
     <p>Choisissez votre réseau de paiement</p>
-  </div>
+  </header>
 
-  <div class="networks">
+  <div class="content">
+    <div class="networks">
 
-    <!-- MIXX BY YAS -->
+      <!-- MIXX BY YAS -->
+      <button
+        type="button"
+        class="network"
+        aria-pressed="false"
+        onclick="choisirReseau('mixx', this)"
+      >
+        <img src="mixx.png" alt="Logo Mixx by Yas">
+        Mixx by Yas
+      </button>
+
+      <!-- MOOV MONEY -->
+      <button
+        type="button"
+        class="network"
+        aria-pressed="false"
+        onclick="choisirReseau('moov', this)"
+      >
+        <img src="moov.png" alt="Logo Moov Money">
+        Moov Money
+      </button>
+
+    </div>
+
+    <label class="label" for="montant">
+      Montant à payer (FCFA)
+    </label>
+
+    <input
+      type="number"
+      id="montant"
+      placeholder="Ex : 5000"
+      min="1"
+      step="1"
+    >
+
+    <div class="summary" id="summary" aria-live="polite"></div>
+
     <button
       type="button"
-      class="network"
-      aria-pressed="false"
-      onclick="choisirReseau('mixx', this)"
+      class="main-button"
+      onclick="continuer()"
     >
-      <img src="mixx.png" alt="Logo Mixx by Yas">
-      Mixx by Yas
+      CONTINUER
     </button>
 
-    <!-- MOOV MONEY -->
-    <button
-      type="button"
-      class="network"
-      aria-pressed="false"
-      onclick="choisirReseau('moov', this)"
-    >
-      <img src="moov.png" alt="Logo Moov Money">
-      Moov Money
-    </button>
-
+    <div class="footer">
+      EU – In speed, we trust
+    </div>
   </div>
 
-  <label class="label" for="montant">
-    Montant à payer (FCFA)
-  </label>
-
-  <input
-    type="number"
-    id="montant"
-    placeholder="Ex : 5000"
-    min="1"
-    step="1"
-  >
-
-  <div class="summary" id="summary" aria-live="polite"></div>
-
-  <button
-    type="button"
-    class="main-button"
-    onclick="continuer()"
-  >
-    CONTINUER
-  </button>
-
-  <div class="footer">
-    EU – In speed, we trust
-  </div>
-
-</div>
+</main>
 
 <script>
 
