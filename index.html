@@ -24,7 +24,9 @@ body {
   justify-content: center;
   align-items: center;
   font-family: Arial, sans-serif;
-  background: #f2f3f5;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(35, 83, 130, .55), transparent 58%),
+    linear-gradient(145deg, #102F50, #07182B 72%);
 }
 
 .container {
@@ -32,9 +34,9 @@ body {
   max-width: 420px;
   padding: 0;
   overflow: hidden;
-  background: white;
+  background: #F8FAFC;
   border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .3);
 }
 
 .header {
@@ -61,63 +63,117 @@ body {
 }
 
 .content {
-  padding: 0 25px 25px;
+  padding: 22px 25px 25px;
 }
 
 .networks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 .network {
-  min-height: 132px;
-  border: 2px solid transparent;
-  padding: 16px;
-  border-radius: 12px;
+  position: relative;
+  display: flex;
+  min-height: 142px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #D6E0EB;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: #1A2F4E;
+  font: inherit;
   cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-
-.network-mixx {
-  background: #124D9B;
-}
-
-.network-moov {
-  background: #C2410C;
+  transition:
+    transform .2s cubic-bezier(.16, 1, .3, 1),
+    box-shadow .2s ease,
+    border-color .2s ease,
+    background-color .2s ease;
 }
 
 .network:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(26, 47, 78, .18);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(26, 47, 78, .14);
 }
 
 .network:focus-visible,
 .main-button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #1A2F4E;
+  outline: 3px solid #2563EB;
   outline-offset: 3px;
 }
 
 .network img {
   display: block;
   width: min(100%, 150px);
-  height: 76px;
-  margin: auto;
-  padding: 8px;
+  height: 68px;
+  padding: 6px;
   object-fit: contain;
   border-radius: 8px;
   background: #fff;
 }
 
+.network-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.network::after {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  content: "✓";
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .16s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
+}
+
+.network-mixx::after {
+  background: #124D9B;
+}
+
+.network-moov::after {
+  background: #C2410C;
+}
+
 .network.selected.network-mixx {
-  border-color: #F7D047;
-  box-shadow: 0 0 0 3px rgba(247, 208, 71, .35);
+  border-color: #124D9B;
+  background: #EEF5FF;
+  box-shadow: 0 8px 22px rgba(18, 77, 155, .2);
+  animation: network-select .28s cubic-bezier(.16, 1, .3, 1);
 }
 
 .network.selected.network-moov {
-  border-color: #1A2F4E;
-  box-shadow: 0 0 0 3px rgba(26, 47, 78, .2);
+  border-color: #C2410C;
+  background: #FFF4EE;
+  box-shadow: 0 8px 22px rgba(194, 65, 12, .18);
+  animation: network-select .28s cubic-bezier(.16, 1, .3, 1);
+}
+
+.network.selected::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes network-select {
+  from {
+    transform: translateY(2px) scale(.97);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+  }
 }
 
 .label {
@@ -138,17 +194,28 @@ input {
 }
 
 input:focus {
-  border-color: #7A1020;
+  border-color: #2563EB;
 }
 
 .summary {
   display: none;
-  background: #f7f7f7;
+  background: #EAF1F8;
   padding: 14px;
   border-radius: 10px;
   margin: 18px 0;
   font-size: 14px;
   line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 .main-button {
@@ -330,6 +397,10 @@ input:focus {
     padding: 12px;
   }
 
+  .content {
+    padding: 18px 18px 22px;
+  }
+
   .confirmation-screen {
     padding: 16px;
     background-position: center 38%;
@@ -365,6 +436,7 @@ input:focus {
         data-network="mixx"
       >
         <img src="mixx.png" alt="">
+        <span class="network-name">Mixx by Yas</span>
       </button>
 
       <!-- MOOV MONEY -->
@@ -376,6 +448,7 @@ input:focus {
         data-network="moov"
       >
         <img src="moov.png" alt="">
+        <span class="network-name">Moov Money</span>
       </button>
 
     </div>
