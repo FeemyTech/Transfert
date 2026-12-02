@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#071326">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+  >
+  <title>Paiement Mobile Money par USSD - Jaurès Pro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3f7ff;
+      background: #071326;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --canvas: #071326;
+      --panel: #10213b;
+      --header: #142b4d;
+      --inset: #0a1930;
+      --raised: #18345a;
+      --raised-hover: #21436f;
+      --border-subtle: #334a69;
+      --control-border: #8298b8;
+      --text: #f3f7ff;
+      --muted: #c3d0e2;
+      --accent: #a8c9ff;
+      --accent-hover: #c1daff;
+      --accent-ink: #091932;
+      --focus: #ffd66b;
+      --error: #ffb8b8;
+      --success: #afe7cc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 280px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      background: var(--canvas);
+    }
+
+    .page {
+      width: min(100%, 560px);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+    }
+
+    .page-header {
+      padding: 24px 28px 22px;
+      background: var(--header);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .brand {
+      display: block;
+      width: min(100%, 220px);
+      height: auto;
+      margin: 0 auto 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.2;
+    }
+
+    .page-header p {
+      max-width: 38ch;
+      margin: 10px auto 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .content {
+      padding: 26px 28px 28px;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend,
+    .field-label {
+      display: block;
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .networks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .network {
+      min-width: 0;
+      min-height: 116px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid var(--control-border);
+      border-radius: 10px;
+      background: var(--raised);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .network:hover {
+      border-color: var(--accent);
+      background: var(--raised-hover);
+    }
+
+    .network[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: #244675;
+      box-shadow: 0 0 0 2px rgb(168 201 255 / 24%);
+    }
+
+    .network img {
+      width: min(100%, 132px);
+      height: 54px;
+      padding: 4px;
+      border-radius: 5px;
+      background: #f8fafc;
+      object-fit: contain;
+    }
+
+    .network-name {
+      line-height: 1.25;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .field {
+      margin-top: 24px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 1px solid var(--control-border);
+      border-radius: 8px;
+      background: var(--inset);
+      color: var(--text);
+      font: inherit;
+      font-size: 18px;
+    }
+
+    input::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .help,
+    .error,
+    .notice,
+    .copy-status {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .help {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .error {
+      margin: 8px 0 0;
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    .error[hidden] {
+      display: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .primary,
+    .secondary {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      margin-top: 22px;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .primary:hover {
+      border-color: var(--accent-hover);
+      background: var(--accent-hover);
+    }
+
+    .secondary {
+      margin-top: 12px;
+      border: 1px solid var(--control-border);
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    .secondary:hover {
+      background: var(--raised-hover);
+    }
+
+    .footer-note {
+      margin: 22px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .review h2 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .review-intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .summary {
+      margin: 20px 0 0;
+      padding: 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--inset);
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      line-height: 1.45;
+    }
+
+    .summary-row:first-child {
+      padding-top: 0;
+    }
+
+    .summary-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .summary-row dt {
+      color: var(--muted);
+    }
+
+    .summary-row dd {
+      min-width: 0;
+      margin: 0;
+      color: var(--text);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .code-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--raised);
+    }
+
+    .code-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ussd-code {
+      display: block;
+      padding: 12px;
+      border: 1px solid var(--control-border);
+      border-radius: 7px;
+      background: var(--inset);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    .notice {
+      margin: 14px 0 0;
+      color: var(--muted);
+    }
+
+    .copy-status {
+      min-height: 1.5em;
+      margin: 8px 0 0;
+      color: var(--success);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 12px;
+      }
+
+      .page-header {
+        padding: 22px 18px 20px;
+      }
+
+      .content {
+        padding: 22px 18px 24px;
+      }
+
+      .network {
+        min-height: 108px;
+        padding: 10px 6px;
+      }
+
+      .summary {
+        padding: 13px;
+      }
+
+      .summary-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <img class="brand" src="jaures-logo.png" alt="Jaurès Pro">
+      <h1>Préparer un paiement USSD</h1>
+      <p>Choisissez votre réseau et vérifiez les détails avant d’ouvrir le composeur.</p>
+    </header>
+
+    <div class="content">
+      <form id="payment-form" novalidate>
+        <fieldset>
+          <legend>Réseau Mobile Money</legend>
+          <div class="networks">
+            <button
+              class="network"
+              type="button"
+              data-network="mixx"
+              aria-label="Choisir Mixx by Yas"
+              aria-pressed="false"
+            >
+              <img src="mixx.png" alt="">
+              <span class="network-name">Mixx by Yas</span>
+            </button>
+            <button
+              class="network"
+              type="button"
+              data-network="moov"
+              aria-label="Choisir Moov Money"
+              aria-pressed="false"
+            >
+              <img src="moov.png" alt="">
+              <span class="network-name">Moov Money</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="amount">Montant à payer (FCFA)</label>
+          <input
+            id="amount"
+            name="amount"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Ex. : 5000"
+            aria-describedby="amount-help form-error"
+            required
+          >
+          <p class="help" id="amount-help">Saisissez un montant entier positif, sans espace ni séparateur.</p>
+        </div>
+
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Vérifier le récapitulatif</button>
+      </form>
+
+      <section class="review" id="review" tabindex="-1" aria-labelledby="review-title" hidden>
+        <h2 id="review-title">Vérifiez votre paiement</h2>
+        <p class="review-intro">Vérifiez le réseau, le montant et le destinataire avant de continuer.</p>
+
+        <dl class="summary">
+          <div class="summary-row">
+            <dt>Réseau</dt>
+            <dd id="review-network"></dd>
+          </div>
+          <div class="summary-row">
+            <dt>Montant</dt>
+            <dd id="review-amount"></dd>
+          </div>
+          <div class="summary-row">
+            <dt>Destinataire / service</dt>
+            <dd id="review-recipient"></dd>
+          </div>
+        </dl>
+
+        <div class="code-panel">
+          <span class="code-label">Code USSD à composer</span>
+          <code class="ussd-code" id="ussd-code" dir="ltr"></code>
+          <button class="secondary" id="copy-code" type="button">Copier le code USSD</button>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <p class="notice">
+          Si le composeur ne s’ouvre pas, copiez le code et composez-le manuellement dans l’application Téléphone.
+          Vérifiez les informations affichées par votre opérateur avant de valider. Ne communiquez jamais votre PIN ou code OTP sur cette page.
+        </p>
+        <button class="primary" id="dial-code" type="button">Confirmer et ouvrir le composeur</button>
+        <button class="secondary" id="edit-details" type="button">Modifier les informations</button>
+      </section>
+
+      <p class="footer-note">
+        Cette page prépare un code sur votre appareil uniquement. Elle ne reçoit aucune confirmation de paiement et ne crédite aucun compte.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const networks = {
+      mixx: {
+        name: "Mixx by Yas",
+        recipient: "1442054",
+        makeCode: amount => `*145*5*${amount}*1442054#`
+      },
+      moov: {
+        name: "Moov Money",
+        recipient: "140211",
+        makeCode: amount => `*155*2*2*140211*${amount}#`
+      }
+    };
+
+    const form = document.getElementById("payment-form");
+    const amountInput = document.getElementById("amount");
+    const errorMessage = document.getElementById("form-error");
+    const review = document.getElementById("review");
+    const codeOutput = document.getElementById("ussd-code");
+    const copyStatus = document.getElementById("copy-status");
+    let selectedNetwork = "";
+    let currentCode = "";
+
+    function showError(message, focusTarget) {
+      errorMessage.textContent = message;
+      errorMessage.hidden = false;
+      if (focusTarget) focusTarget.focus();
+    }
+
+    function clearError() {
+      errorMessage.textContent = "";
+      errorMessage.hidden = true;
+    }
+
+    amountInput.addEventListener("input", () => {
+      if (amountInput.getAttribute("aria-invalid") === "true") {
+        amountInput.removeAttribute("aria-invalid");
+        clearError();
+      }
+    });
+
+    document.querySelectorAll(".network").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedNetwork = button.dataset.network;
+        document.querySelectorAll(".network").forEach(option => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+        clearError();
+      });
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      clearError();
+
+      if (!selectedNetwork || !networks[selectedNetwork]) {
+        showError("Veuillez sélectionner un réseau Mobile Money.", document.querySelector(".network"));
+        return;
+      }
+
+      const enteredAmount = amountInput.value;
+      if (!/^[0-9]+$/.test(enteredAmount) || !/[1-9]/.test(enteredAmount)) {
+        amountInput.setAttribute("aria-invalid", "true");
+        showError("Saisissez un montant entier supérieur à zéro, composé uniquement de chiffres.", amountInput);
+        return;
+      }
+
+      amountInput.removeAttribute("aria-invalid");
+      const amount = enteredAmount.replace(/^0+(?=\d)/, "");
+      const network = networks[selectedNetwork];
+      currentCode = network.makeCode(amount);
+
+      document.getElementById("review-network").textContent = network.name;
+      document.getElementById("review-amount").textContent = `${amount} FCFA`;
+      document.getElementById("review-recipient").textContent = network.recipient;
+      codeOutput.textContent = currentCode;
+      copyStatus.textContent = "";
+      form.hidden = true;
+      review.hidden = false;
+      review.focus();
+    });
+
+    document.getElementById("dial-code").addEventListener("click", () => {
+      if (!currentCode) return;
+      window.location.href = `tel:${encodeURIComponent(currentCode)}`;
+    });
+
+    document.getElementById("copy-code").addEventListener("click", async () => {
+      if (!currentCode) return;
+
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(currentCode);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = currentCode;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.append(temporaryInput);
+        try {
+          temporaryInput.select();
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        } finally {
+          temporaryInput.remove();
+          document.getElementById("copy-code").focus();
+        }
+      }
+
+      if (copied) {
+        copyStatus.textContent = "Code copié. Vous pouvez le coller dans le composeur de votre téléphone.";
+      } else {
+        copyStatus.textContent = "La copie automatique est indisponible. Sélectionnez le code affiché puis copiez-le manuellement.";
+      }
+    });
+
+    document.getElementById("edit-details").addEventListener("click", () => {
+      review.hidden = true;
+      form.hidden = false;
+      amountInput.focus();
+    });
+  </script>
+</body>
+</html>
