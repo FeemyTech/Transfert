@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+>
 
 <title>Jaurès Pro - Paiement USSD</title>
 
@@ -357,7 +362,7 @@ input:focus {
         class="network network-mixx"
         aria-label="Choisir Mixx by Yas"
         aria-pressed="false"
-        onclick="choisirReseau('mixx', this)"
+        data-network="mixx"
       >
         <img src="mixx.png" alt="">
       </button>
@@ -368,7 +373,7 @@ input:focus {
         class="network network-moov"
         aria-label="Choisir Moov Money"
         aria-pressed="false"
-        onclick="choisirReseau('moov', this)"
+        data-network="moov"
       >
         <img src="moov.png" alt="">
       </button>
@@ -385,6 +390,8 @@ input:focus {
       placeholder="Ex : 5000"
       min="1"
       step="1"
+      inputmode="numeric"
+      autocomplete="off"
     >
 
     <div class="summary" id="summary" aria-live="polite"></div>
@@ -392,7 +399,7 @@ input:focus {
     <button
       type="button"
       class="main-button"
-      onclick="continuer()"
+      id="continue-payment"
     >
       CONTINUER
     </button>
@@ -405,10 +412,10 @@ input:focus {
 
   <section class="transfer-step" id="transfer-step" tabindex="-1" aria-labelledby="transfer-title" hidden>
     <h2 id="transfer-title">Terminez votre transfert</h2>
-    <p>Le composeur USSD va s'ouvrir. Après avoir validé le transfert sur votre téléphone, revenez ici et confirmez-le pour continuer.</p>
+    <p>Le composeur USSD va s'ouvrir. Vérifiez le réseau, le destinataire et le montant sur votre téléphone avant de valider. Cette page ne peut pas confirmer le paiement.</p>
     <p class="ussd-code" id="ussd-code"></p>
     <a class="retry-ussd" id="retry-ussd" href="#">Rouvrir le composeur USSD</a>
-    <button class="main-button" id="confirm-transfer" type="button">J'ai terminé le transfert</button>
+    <button class="main-button" id="confirm-transfer" type="button">Continuer vers l'assistance</button>
     <button class="back-button" id="edit-payment" type="button">Retour au paiement</button>
     <p class="payment-note">Cette page ne reçoit pas de confirmation automatique de l'opérateur.</p>
   </section>
@@ -417,8 +424,8 @@ input:focus {
 
 <section class="confirmation-screen" id="confirmation-screen" tabindex="-1" aria-labelledby="confirmation-title" hidden>
   <div class="confirmation-panel">
-    <h1 id="confirmation-title">Merci pour votre confiance !</h1>
-    <p>Une question ou besoin d'aide après votre transfert ? Notre équipe est disponible sur WhatsApp.</p>
+    <h1 id="confirmation-title">Besoin d'aide ?</h1>
+    <p>Notre équipe est disponible sur WhatsApp pour répondre à vos questions sur le transfert.</p>
     <a
       class="whatsapp-button"
       id="whatsapp-link"
@@ -438,141 +445,7 @@ input:focus {
   </div>
 </section>
 
-<script>
-
-let reseauSelectionne = "";
-
-function afficherEtapeTransfert(codeUSSD, nomReseau, montant) {
-  const paymentContent = document.getElementById("payment-content");
-  const transferStep = document.getElementById("transfer-step");
-
-  paymentContent.hidden = true;
-  transferStep.hidden = false;
-  transferStep.focus();
-  document.getElementById("ussd-code").textContent =
-    `${nomReseau} · ${montant} FCFA · ${codeUSSD}`;
-  document.getElementById("retry-ussd").href =
-    `tel:${encodeURIComponent(codeUSSD)}`;
-  document.getElementById("whatsapp-link").href =
-    "https://wa.me/22873292025?text=" +
-    encodeURIComponent(
-      `Bonjour Jaurès Pro, je viens de confirmer un transfert de ${montant} FCFA via ${nomReseau}.`
-    );
-}
-
-function afficherInterfaceWhatsApp() {
-  document.getElementById("payment-card").hidden = true;
-  const confirmationScreen = document.getElementById("confirmation-screen");
-  confirmationScreen.hidden = false;
-  confirmationScreen.focus();
-}
-
-function revenirAuPaiement() {
-  document.getElementById("confirmation-screen").hidden = true;
-  document.getElementById("payment-card").hidden = false;
-  document.getElementById("transfer-step").hidden = true;
-  const paymentContent = document.getElementById("payment-content");
-  paymentContent.hidden = false;
-  document.getElementById("montant").focus();
-}
-
-document.getElementById("confirm-transfer").addEventListener("click", afficherInterfaceWhatsApp);
-document.getElementById("edit-payment").addEventListener("click", revenirAuPaiement);
-document.getElementById("return-to-payment").addEventListener("click", revenirAuPaiement);
-
-function choisirReseau(reseau, bouton) {
-
-  reseauSelectionne = reseau;
-
-  document.querySelectorAll(".network")
-    .forEach(element => {
-      element.classList.remove("selected");
-      element.setAttribute("aria-pressed", "false");
-    });
-
-  bouton.classList.add("selected");
-  bouton.setAttribute("aria-pressed", "true");
-
-  document.getElementById("summary").style.display = "none";
-}
-
-function continuer() {
-
-  const montantInput =
-    document.getElementById("montant");
-
-  const montant = montantInput.value;
-
-  if (!reseauSelectionne) {
-    alert("Veuillez sélectionner un réseau.");
-    return;
-  }
-
-  if (
-    !montant ||
-    !Number.isSafeInteger(Number(montant)) ||
-    Number(montant) <= 0
-  ) {
-    alert("Veuillez saisir un montant valide.");
-    montantInput.focus();
-    return;
-  }
-
-  let codeUSSD = "";
-  let nomReseau = "";
-  let destinataire = "";
-
-  if (reseauSelectionne === "mixx") {
-
-    nomReseau = "Mixx by Yas";
-    destinataire = "1442054";
-
-    codeUSSD =
-      `*145*5*${montant}*1442054#`;
-
-  } else if (reseauSelectionne === "moov") {
-
-    nomReseau = "Moov Money";
-    destinataire = "140211";
-
-    codeUSSD =
-      `*155*2*2*140211*${montant}#`;
-
-  }
-
-  const resume =
-    document.getElementById("summary");
-
-  resume.style.display = "block";
-
-  resume.replaceChildren();
-  const heading = document.createElement("strong");
-  heading.textContent = "Vérification du paiement";
-  resume.append(heading, document.createElement("br"));
-  resume.append(
-    document.createTextNode("Réseau : " + nomReseau),
-    document.createElement("br"),
-    document.createTextNode("Montant : " + montant + " FCFA"),
-    document.createElement("br"),
-    document.createTextNode("Destinataire : " + destinataire)
-  );
-
-  const confirmation = confirm(
-    "CONFIRMATION DU PAIEMENT\n\n" +
-    "Réseau : " + nomReseau + "\n" +
-    "Montant : " + montant + " FCFA\n" +
-    "Destinataire : " + destinataire +
-    "\n\nVoulez-vous ouvrir le composeur téléphonique ?"
-  );
-
-  if (confirmation) {
-    afficherEtapeTransfert(codeUSSD, nomReseau, montant);
-    window.location.href = `tel:${encodeURIComponent(codeUSSD)}`;
-  }
-
-}
-
-</script>
+<script src="app.js" defer></script>
 
 </body>
 </html>
