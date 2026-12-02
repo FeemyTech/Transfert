@@ -15,7 +15,9 @@ function afficherEtapeTransfert(codeUSSD, nomReseau, montant) {
     `tel:${encodeURIComponent(codeUSSD)}`;
   document.getElementById("whatsapp-link").href =
     "https://wa.me/22873292025?text=" +
-    encodeURIComponent("Bonjour Jaurès Pro, j'ai une question concernant un transfert.");
+    encodeURIComponent(
+      `Bonjour Jaurès Pro, je viens de confirmer un transfert de ${montant} FCFA via ${nomReseau}.`
+    );
 }
 
 function afficherInterfaceWhatsApp() {
