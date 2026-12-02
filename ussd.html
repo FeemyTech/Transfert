@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfert USSD</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  width: 85%;
+  max-width: 350px;
+  box-shadow: 0 5px 20px #0002;
+  text-align: center;
+}
+
+h2 { color: #252525; }
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin: 15px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  background: #7A1020;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#verification {
+  margin: 15px 0;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>Transfert d'argent</h2>
+  <p>Entrez le montant souhaité</p>
+
+  <input
+    type="number"
+    id="montant"
+    placeholder="Montant"
+    min="1"
+    step="1"
+  >
+
+  <div id="verification"></div>
+
+  <button onclick="preparerTransfert()">
+    Continuer
+  </button>
+</div>
+
+<script>
+function preparerTransfert() {
+  const montant = document.getElementById("montant").value;
+
+  if (!montant || !Number.isSafeInteger(Number(montant))
+      || Number(montant) <= 0) {
+    alert("Veuillez saisir un montant valide.");
+    return;
+  }
+
+  const code = `*145*5*${montant}*1442054#`;
+
+  document.getElementById("verification").innerText =
+    "Montant : " + montant +
+    "\nDestinataire : 1442054";
+
+  if (confirm(
+    "Vérifiez les informations.\n\n" +
+    "Montant : " + montant +
+    "\nDestinataire : 1442054" +
+    "\n\nOuvrir le composeur téléphonique ?"
+  )) {
+    window.location.href =
+      "tel:" + code.replace("#", "%23");
+  }
+}
+</script>
+</body>
+</html>
