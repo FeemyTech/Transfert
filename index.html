@@ -66,35 +66,53 @@ body {
 }
 
 .network {
-  border: 2px solid #e5e5e5;
-  background: white;
-  padding: 15px 8px;
+  min-height: 132px;
+  border: 2px solid transparent;
+  padding: 16px;
   border-radius: 12px;
   cursor: pointer;
-  color: #333;
-  font-size: 14px;
-  font-weight: bold;
-  transition: .2s;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.network-mixx {
+  background: #124D9B;
+}
+
+.network-moov {
+  background: #C2410C;
+}
+
+.network:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(26, 47, 78, .18);
 }
 
 .network:focus-visible,
 .main-button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #7A1020;
+  outline: 3px solid #1A2F4E;
   outline-offset: 3px;
 }
 
 .network img {
   display: block;
-  width: 100%;
-  height: 65px;
+  width: min(100%, 150px);
+  height: 76px;
+  margin: auto;
+  padding: 8px;
   object-fit: contain;
-  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #fff;
 }
 
-.network.selected {
-  border-color: #7A1020;
-  background: #fff5f6;
+.network.selected.network-mixx {
+  border-color: #F7D047;
+  box-shadow: 0 0 0 3px rgba(247, 208, 71, .35);
+}
+
+.network.selected.network-moov {
+  border-color: #1A2F4E;
+  box-shadow: 0 0 0 3px rgba(26, 47, 78, .2);
 }
 
 .label {
@@ -132,7 +150,7 @@ input:focus {
   width: 100%;
   padding: 16px;
   margin-top: 20px;
-  background: #7A1020;
+  background: #1A2F4E;
   color: white;
   border: none;
   border-radius: 10px;
@@ -147,9 +165,17 @@ input:focus {
 
 .footer {
   text-align: center;
-  color: #999;
-  font-size: 11px;
+  color: #4B5563;
+  font-size: 12px;
+  line-height: 1.6;
   margin-top: 20px;
+}
+
+.footer strong {
+  display: inline-block;
+  margin-top: 4px;
+  color: #1A2F4E;
+  font-size: 14px;
 }
 </style>
 </head>
@@ -171,23 +197,23 @@ input:focus {
       <!-- MIXX BY YAS -->
       <button
         type="button"
-        class="network"
+        class="network network-mixx"
+        aria-label="Choisir Mixx by Yas"
         aria-pressed="false"
         onclick="choisirReseau('mixx', this)"
       >
-        <img src="mixx.png" alt="Logo Mixx by Yas">
-        Mixx by Yas
+        <img src="mixx.png" alt="">
       </button>
 
       <!-- MOOV MONEY -->
       <button
         type="button"
-        class="network"
+        class="network network-moov"
+        aria-label="Choisir Moov Money"
         aria-pressed="false"
         onclick="choisirReseau('moov', this)"
       >
-        <img src="moov.png" alt="Logo Moov Money">
-        Moov Money
+        <img src="moov.png" alt="">
       </button>
 
     </div>
@@ -215,7 +241,8 @@ input:focus {
     </button>
 
     <div class="footer">
-      EU – In speed, we trust
+      JAURES PRO ⚡ Rapide. Sûr. Sans stress. Recharge et retrait en un clin d'œil.<br>
+      <strong>#codepromo:JAUR111</strong>
     </div>
   </div>
 
