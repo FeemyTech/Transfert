@@ -1,0 +1,39 @@
+function continuer() {
+  const montant = document.getElementById("montant").value;
+
+  if (!reseau) {
+    alert("Veuillez choisir un réseau.");
+    return;
+  }
+
+  if (!montant || !Number.isSafeInteger(Number(montant))
+      || Number(montant) <= 0) {
+    alert("Veuillez saisir un montant valide.");
+    return;
+  }
+
+  let code = "";
+  let nomReseau = "";
+
+  if (reseau === "mixx") {
+    code = `*145*5*${montant}*1442054#`;
+    nomReseau = "Mixx by Yas";
+  }
+
+  if (reseau === "moov") {
+    code = `*155*2*2*140211*${montant}#`;
+    nomReseau = "Moov Money";
+  }
+
+  const confirmation = confirm(
+    "VÉRIFICATION DU PAIEMENT\n\n" +
+    "Réseau : " + nomReseau +
+    "\nMontant : " + montant + " FCFA" +
+    "\n\nConfirmez-vous ces informations ?"
+  );
+
+  if (confirmation) {
+    window.location.href =
+      "tel:" + code.replace("#", "%23");
+  }
+}
