@@ -1,6 +1,19 @@
 "use strict";
 
 let reseauSelectionne = "";
+let transfertEnAttente = null;
+
+function afficherErreur(message) {
+  const error = document.getElementById("form-error");
+  error.textContent = message;
+  error.hidden = false;
+}
+
+function effacerErreur() {
+  const error = document.getElementById("form-error");
+  error.textContent = "";
+  error.hidden = true;
+}
 
 function afficherEtapeTransfert(codeUSSD, nomReseau, montant) {
   const paymentContent = document.getElementById("payment-content");
@@ -9,14 +22,15 @@ function afficherEtapeTransfert(codeUSSD, nomReseau, montant) {
   paymentContent.hidden = true;
   transferStep.hidden = false;
   transferStep.focus();
+  const montantAffiche = new Intl.NumberFormat("fr-FR").format(Number(montant));
   document.getElementById("ussd-code").textContent =
-    `${nomReseau} · ${montant} FCFA · ${codeUSSD}`;
+    `${nomReseau} · ${montantAffiche} FCFA · ${codeUSSD}`;
   document.getElementById("retry-ussd").href =
     `tel:${encodeURIComponent(codeUSSD)}`;
   document.getElementById("whatsapp-link").href =
     "https://wa.me/22873292025?text=" +
     encodeURIComponent(
-      `Bonjour Jaurès Pro, je viens de confirmer un transfert de ${montant} FCFA via ${nomReseau}.`
+      `Bonjour Jaurès Pro, je viens de confirmer un transfert de ${montantAffiche} FCFA via ${nomReseau}.`
     );
 }
 
@@ -38,6 +52,7 @@ function revenirAuPaiement() {
 
 function choisirReseau(reseau, bouton) {
   reseauSelectionne = reseau;
+  effacerErreur();
 
   document.querySelectorAll(".network").forEach(element => {
     element.classList.remove("selected");
@@ -54,24 +69,27 @@ function continuer() {
   const saisieMontant = montantInput.value.trim();
 
   if (!reseauSelectionne) {
-    alert("Veuillez sélectionner un réseau.");
+    afficherErreur("Choisissez Mixx by Yas ou Moov Money pour continuer.");
+    document.querySelector(".network").focus();
     return;
   }
 
   if (!/^[0-9]+$/.test(saisieMontant)) {
-    alert("Veuillez saisir un montant entier valide en FCFA.");
+    afficherErreur("Saisissez un montant entier valide en francs CFA.");
     montantInput.focus();
     return;
   }
 
   const montant = Number(saisieMontant);
   if (!Number.isSafeInteger(montant) || montant <= 0) {
-    alert("Veuillez saisir un montant entier valide en FCFA.");
+    afficherErreur("Saisissez un montant entier valide en francs CFA.");
     montantInput.focus();
     return;
   }
+  effacerErreur();
 
   const montantFormate = String(montant);
+  const montantAffiche = new Intl.NumberFormat("fr-FR").format(montant);
   let codeUSSD;
   let nomReseau;
   let destinataire;
@@ -85,7 +103,7 @@ function continuer() {
     destinataire = "140211";
     codeUSSD = `*155*2*2*140211*${montantFormate}#`;
   } else {
-    alert("Veuillez sélectionner un réseau valide.");
+    afficherErreur("Le réseau choisi n’est pas reconnu. Veuillez en sélectionner un autre.");
     return;
   }
 
@@ -99,24 +117,23 @@ function continuer() {
   resume.append(
     document.createTextNode("Réseau : " + nomReseau),
     document.createElement("br"),
-    document.createTextNode("Montant : " + montantFormate + " FCFA"),
+    document.createTextNode("Montant : " + montantAffiche + " FCFA"),
     document.createElement("br"),
     document.createTextNode("Destinataire : " + destinataire)
   );
+  document.getElementById("review-network").textContent = nomReseau;
+  document.getElementById("review-amount").textContent = `${montantAffiche} FCFA`;
+  document.getElementById("review-recipient").textContent = destinataire;
+  transfertEnAttente = {codeUSSD, nomReseau, montant: montantFormate};
+  document.getElementById("review-dialog").showModal();
+}
 
-  const confirmation = confirm(
-    "VÉRIFIEZ LE PAIEMENT\n\n" +
-    "Réseau : " + nomReseau + "\n" +
-    "Montant : " + montantFormate + " FCFA\n" +
-    "Destinataire : " + destinataire +
-    "\n\nVérifiez aussi ces informations dans le menu USSD avant de valider.\n" +
-    "Voulez-vous ouvrir le composeur téléphonique ?"
-  );
-
-  if (confirmation) {
-    afficherEtapeTransfert(codeUSSD, nomReseau, montantFormate);
-    window.location.href = `tel:${encodeURIComponent(codeUSSD)}`;
-  }
+function ouvrirComposeur() {
+  if (!transfertEnAttente) return;
+  const {codeUSSD, nomReseau, montant} = transfertEnAttente;
+  document.getElementById("review-dialog").close();
+  afficherEtapeTransfert(codeUSSD, nomReseau, montant);
+  window.location.href = `tel:${encodeURIComponent(codeUSSD)}`;
 }
 
 document.querySelectorAll(".network").forEach(button => {
@@ -126,6 +143,13 @@ document.querySelectorAll(".network").forEach(button => {
 });
 
 document.getElementById("continue-payment").addEventListener("click", continuer);
+document.getElementById("confirm-review").addEventListener("click", ouvrirComposeur);
+document.getElementById("cancel-review").addEventListener("click", () => {
+  document.getElementById("review-dialog").close();
+  transfertEnAttente = null;
+  document.getElementById("continue-payment").focus();
+});
+document.getElementById("montant").addEventListener("input", effacerErreur);
 document.getElementById("confirm-transfer").addEventListener("click", afficherInterfaceWhatsApp);
 document.getElementById("edit-payment").addEventListener("click", revenirAuPaiement);
 document.getElementById("return-to-payment").addEventListener("click", revenirAuPaiement);
